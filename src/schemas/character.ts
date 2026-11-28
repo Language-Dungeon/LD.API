@@ -17,19 +17,19 @@ export interface IAttributes {
 
 @Schema({ _id: false })
 export class CharacterAbilities implements IAttributes {
-  @Prop({ required: true, type: Number, min: 1, max: 30, default: 1 })
+  @Prop({ required: true, type: mongoose.Schema.Types.Number, min: 1, max: 30, default: 1 })
   cha!: number;
 
-  @Prop({ required: true, type: Number, min: 1, max: 30, default: 1 })
+  @Prop({ required: true, type: mongoose.Schema.Types.Number, min: 1, max: 30, default: 1 })
   con!: number;
 
-  @Prop({ required: true, type: Number, min: 1, max: 30, default: 1 })
+  @Prop({ required: true, type: mongoose.Schema.Types.Number, min: 1, max: 30, default: 1 })
   dex!: number;
 
-  @Prop({ required: true, type: Number, min: 1, max: 30, default: 1 })
+  @Prop({ required: true, type: mongoose.Schema.Types.Number, min: 1, max: 30, default: 1 })
   intel!: number;
 
-  @Prop({ required: true, type: Number, min: 1, max: 30, default: 1 })
+  @Prop({ required: true, type: mongoose.Schema.Types.Number, min: 1, max: 30, default: 1 })
   wis!: number;
 }
 
