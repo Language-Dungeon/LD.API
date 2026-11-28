@@ -1,8 +1,9 @@
-import { Body, Controller, Get, HttpCode, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Post, UseInterceptors } from "@nestjs/common";
 import { OnboardingService } from "./onboarding.service";
 import { UploadResultsDto } from "./dto/results.dto";
 import { CurrentUser, Public } from "@common";
 import { IAuthUser, ROUTES } from "@types";
+import { CacheInterceptor } from "@nestjs/cache-manager";
 
 @Controller(ROUTES.ONBOARDING.BASE)
 export class OnboardingController {
@@ -10,6 +11,7 @@ export class OnboardingController {
 
   @Public()
   @Get(ROUTES.ONBOARDING.GET_QUESTIONS_DATA)
+  @UseInterceptors(CacheInterceptor)
   async getOnBoardingQuestionsData() {
     return this.onboarding.getOnBoardingQuestionsData();
   }
