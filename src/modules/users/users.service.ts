@@ -53,12 +53,10 @@ export class UsersService {
   }
 
   async findOneByEmail(email: string): Promise<UserLean | null> {
-    // const hmacEmail = this.crypto.encrypt_hmac(email);
     return await this.user.findOne({ email_hmac: email }).lean();
   }
 
   async findOneByEmailWithPassword(email: string): Promise<UserDocument | null> {
-    //const hmacEmail = this.crypto.encrypt_hmac(email);
     return await this.user.findOne({ email_hmac: email }).select("+password");
   }
   async findOneByIdWithPassword(id: string): Promise<UserDocument | null> {
@@ -66,14 +64,19 @@ export class UsersService {
   }
 
   async findOneByEmailAndUpdate(email: string, body: UpdateUserDto): Promise<UserLean | null> {
-    return await this.user.findOneAndUpdate({ email_hmac: email }, body).lean();
+    const user = await this.user.findOneAndUpdate({ email_hmac: email }, body).lean();
+    if (user) await this.cache.del(`${USER_KEY}:${user._id.toString()}`);
+
+    return user;
   }
 
   async update(id: string, body: UpdateUserDto): Promise<UserLean | null> {
+    await this.cache.del(`${USER_KEY}:${id}`);
     return await this.user.findByIdAndUpdate(id, body).lean();
   }
 
   async remove(id: string): Promise<UserLean | null> {
+    await this.cache.del(`${USER_KEY}:${id}`);
     return await this.user.findOneAndDelete({ _id: id }).lean();
   }
 
