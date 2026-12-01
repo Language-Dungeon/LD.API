@@ -55,7 +55,7 @@ export class UsersService {
 
     await session.endSession();
 
-    this.emiiter.emit(SendOTPEmailEvent.name, new SendOTPEmailEvent({ email: user.email }));
+    if (password != null) this.emiiter.emit(SendOTPEmailEvent.name, new SendOTPEmailEvent({ email: user.email }));
     return user;
   }
 

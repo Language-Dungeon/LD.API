@@ -93,7 +93,7 @@ export class AuthService {
       throw new InternalServerErrorException("Not found email for this account, please contact support");
 
     const mainEmail = this.crypto.encrypt_hmac(emails[0].value);
-    const user = await this.user.findOneByEmailAndUpdate(mainEmail, { username: profile.displayName });
+    const user = await this.user.findOneByEmailAndUpdate(mainEmail, { username: profile.displayName, activated: true });
 
     if (user) {
       const access = await this.generateAuthJwt({
