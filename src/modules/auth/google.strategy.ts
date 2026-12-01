@@ -12,7 +12,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
       clientID: config.getOrThrow("GOOGLE_CLIENT_ID"),
       clientSecret: config.getOrThrow("GOOGLE_CLIENT_SECRET"),
       callbackURL: config.getOrThrow("GOOGLE_REDIRECT_URI"),
-      passReqToCallback: false,
+      passReqToCallback: true,
       scope: ["email", "profile"],
     });
   }
