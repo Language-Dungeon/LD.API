@@ -68,11 +68,16 @@ export class AuthService {
   }
 
   async register(body: CreateUserDto) {
-    const existingUser = await this.user.findOneByEmail(body.email);
+    const existingUser = await this.user.findOneByEmail(this.crypto.encrypt_hmac(body.email));
     if (existingUser) throw new ConflictException();
 
-    const user = await this.user.create(body.email, body.username, body.password);
-    return plainToInstance(UserDTO, user, { excludeExtraneousValues: true });
+    try {
+      const user = await this.user.create(body.email, body.username, body.password);
+      return plainToInstance(UserDTO, user, { excludeExtraneousValues: true });
+    } catch (error) {
+      if ((error as { code?: number })?.code === 11000) throw new ConflictException();
+      throw error;
+    }
   }
 
   /**
