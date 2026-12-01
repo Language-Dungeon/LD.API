@@ -14,7 +14,7 @@ export class AuthController {
   @Public()
   @Post(ROUTES.AUTH.LOGIN)
   @HttpCode(200)
-  async login(@Res({ passthrough: true }) res: Response, @Body() body: UserLoginDTO) {
+  async login(@Body() body: UserLoginDTO, @Res({ passthrough: true }) res: Response) {
     const { access, refresh } = await this.auth.login(body);
     const now = Date.now();
 
@@ -32,8 +32,11 @@ export class AuthController {
         secure: true,
         sameSite: "lax",
         expires: new Date(now + EXPIRES_IN_7_DAYS * 1000), //7dni
-      });
+      })
+      .status(200)
+      .send();
   }
+
   @Public()
   @Post(ROUTES.AUTH.REGISTER)
   @HttpCode(201)

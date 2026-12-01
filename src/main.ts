@@ -2,6 +2,7 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
 import { ConfigService } from "@nestjs/config";
 import { LoggerService } from "@modules";
+import { GlobalMiddleware } from "@common";
 import { type Config } from "@types";
 import { ValidationPipe } from "@nestjs/common";
 import { NestExpressApplication } from "@nestjs/platform-express";
@@ -49,6 +50,8 @@ async function bootstrap() {
     );
 
     app.useLogger(logger);
+    const middleware = new GlobalMiddleware(config);
+    app.use(middleware.use.bind(middleware));
     app.use(cookieParser(config.getOrThrow<string>("COOKIE_SECRET")));
 
     await app.listen(port, "0.0.0.0", () => logger.log(`listening on ${port} `));
