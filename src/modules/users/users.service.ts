@@ -20,19 +20,33 @@ export class UsersService {
   ) {}
 
   async create(email: string, username: string, password: string | null): Promise<UserDocument> {
+    const emailHmac = this.crypto.encrypt_hmac(email);
     const session = await this.user.startSession();
     const user = await session.withTransaction(async (s): Promise<UserDocument> => {
-      const createdUser = await this.user.create({
-        username: username,
-        email_hmac: this.crypto.encrypt_hmac(email),
-        email: await this.crypto.encrypt(email),
-        password: password != null ? await this.crypto.hash(password) : null,
-      });
-      await this.authType.create({
-        email_hmac: createdUser.email_hmac,
-        user_id: createdUser.id,
-        auth_provider: password != null ? "local" : "google",
-      });
+      const createdUser = (
+        await this.user.create(
+          [
+            {
+              username: username,
+              email_hmac: emailHmac,
+              email: await this.crypto.encrypt(email),
+              password: password != null ? await this.crypto.hash(password) : null,
+            },
+          ],
+          { session: s },
+        )
+      )[0];
+      if (!createdUser) throw new Error("Nie udało się utworzyć użytkownika");
+      await this.authType.create(
+        [
+          {
+            email_hmac: createdUser.email_hmac,
+            user_id: createdUser.id,
+            auth_provider: password != null ? "local" : "google",
+          },
+        ],
+        { session: s },
+      );
 
       await s.commitTransaction();
       return createdUser;
