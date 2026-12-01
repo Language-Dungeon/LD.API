@@ -24,6 +24,7 @@ import { APP_GUARD } from "@nestjs/core";
 import { JwtAuthGuard } from "@common";
 import { BullModule } from "@nestjs/bullmq";
 import { EventEmitterModule } from "@nestjs/event-emitter";
+import { LessonsModule } from "./modules/lessons/lessons.module";
 
 const envFileName = process.env.NODE_ENV === "production" ? ".env.production" : ".env";
 
@@ -154,6 +155,7 @@ const envFileName = process.env.NODE_ENV === "production" ? ".env.production" : 
     AuthModule,
     UsersModule,
     AiModule,
+    LessonsModule,
   ],
   controllers: [AppController],
   providers: [

@@ -64,4 +64,7 @@ export const ROUTES = {
     BASE: "characters",
     ALL: "all",
   },
+  LESSONS: {
+    BASE: "lessons",
+  },
 } as const;
