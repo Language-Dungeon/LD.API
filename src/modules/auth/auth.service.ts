@@ -109,7 +109,7 @@ export class AuthService {
       return { access, refresh };
     }
 
-    const createdUser = await this.user.create(mainEmail, profile.displayName, null);
+    const createdUser = await this.user.create(mainEmail, profile.displayName, null, true);
     const access = await this.generateAuthJwt({
       sub: createdUser.id,
       role: createdUser.role,

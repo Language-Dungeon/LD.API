@@ -19,7 +19,7 @@ export class UsersService {
     private readonly emiiter: EventEmitter2,
   ) {}
 
-  async create(email: string, username: string, password: string | null): Promise<UserDocument> {
+  async create(email: string, username: string, password: string | null, activated = false): Promise<UserDocument> {
     const emailHmac = this.crypto.encrypt_hmac(email);
     const session = await this.user.startSession();
     const user = await session.withTransaction(async (s): Promise<UserDocument> => {
@@ -31,6 +31,7 @@ export class UsersService {
               email_hmac: emailHmac,
               email: await this.crypto.encrypt(email),
               password: password != null ? await this.crypto.hash(password) : null,
+              activated: activated,
             },
           ],
           { session: s },
