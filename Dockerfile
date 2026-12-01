@@ -1,4 +1,4 @@
-FROM node:26-alpine3.23 AS base
+FROM node:22-alpine AS base
 WORKDIR /usr/src/app
 
 FROM base AS install
@@ -23,7 +23,7 @@ COPY --from=prerelease /usr/src/app/package.json .
 
 COPY --from=prerelease /usr/src/app/dist ./dist
 
-RUN mkdir -p /usr/src/app/logs \ && chown -R node:node /usr/src/app
+RUN mkdir -p /usr/src/app/logs && chown -R node:node /usr/src/app
 
 USER node
 

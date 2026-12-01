@@ -48,7 +48,8 @@ export class LoggerService implements NestLogger {
       transports: [transportOptions.file, transportOptions.console],
       exceptionHandlers: [
         transportOptions.file,
-        config.getOrThrow("NODE_ENV") == "dev" ? transportOptions.console : null,
+        // Winston rzuca wyjątkiem, gdy na liście znajdzie się `null` (czyli poza dev).
+        ...(config.getOrThrow("NODE_ENV") == "dev" ? [transportOptions.console] : []),
       ],
       exitOnError: false,
     });

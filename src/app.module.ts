@@ -1,4 +1,4 @@
-import { Module, type MiddlewareConsumer, type NestModule } from "@nestjs/common";
+import { Module } from "@nestjs/common";
 import {
   LoggerModule,
   LoggerService,
@@ -15,7 +15,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { join } from "path";
 import Joi from "joi";
 import { type Config } from "@types";
-import { AccountGuard, GlobalMiddleware, PermissionsGuard } from "@common";
+import { AccountGuard, PermissionsGuard } from "@common";
 import { Connection } from "mongoose";
 import { CacheModule } from "@nestjs/cache-manager";
 import KeyvRedis from "@keyv/redis";
@@ -102,9 +102,9 @@ const envFileName = process.env.NODE_ENV === "production" ? ".env.production" : 
       imports: [LoggerModule.register("Cache")],
       inject: [ConfigService, LoggerService],
       useFactory: async (config: ConfigService<Config>, logger: LoggerService) => {
-        const host = config.getOrThrow("REDIS_URI", { infer: true });
+        const uri = config.getOrThrow("REDIS_URI", { infer: true });
         const port = config.getOrThrow("REDIS_PORT", { infer: true });
-        const store = new KeyvRedis(`${host}:${port}`, {
+        const store = new KeyvRedis(new URL(`${uri}:${port}`).port ? uri : `${uri}:${port}`, {
           throwOnConnectError: true,
           throwOnErrors: true,
         });
@@ -172,8 +172,4 @@ const envFileName = process.env.NODE_ENV === "production" ? ".env.production" : 
     },
   ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
-    consumer.apply(GlobalMiddleware).forRoutes("*");
-  }
-}
+export class AppModule {}
