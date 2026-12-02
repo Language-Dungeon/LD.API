@@ -11,7 +11,7 @@ export class LessonsService {
     return await this.lessons.findById(id).lean();
   }
 
-  async findAllByUnitId(uId: number) {
+  async findAllByUnitId(uId: string) {
     return await this.lessons.find({ unitId: uId }).lean();
   }
 }

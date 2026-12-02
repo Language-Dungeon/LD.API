@@ -14,7 +14,7 @@ export class Lesson implements ILesson {
   orderNr!: number;
 
   @Prop({ type: mongoose.Schema.Types.Number, required: true, index: true })
-  unitId!: number;
+  unitId!: string;
 }
 
 export type LessonDocument = HydratedDocument<Lesson>;

@@ -66,5 +66,7 @@ export const ROUTES = {
   },
   LESSONS: {
     BASE: "lessons",
+    GET_BY_ID: ":id",
+    GET_BY_UNIT_ID: "unit/:id",
   },
 } as const;
