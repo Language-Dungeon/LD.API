@@ -69,4 +69,8 @@ export const ROUTES = {
     GET_BY_ID: ":id",
     GET_BY_UNIT_ID: "unit/:id",
   },
+  UNITS: {
+    BASE: "units",
+    GET_BY_ID: ":id",
+  },
 } as const;

@@ -8,7 +8,7 @@ export class Lesson implements ILesson {
   title!: string;
 
   @Prop({ type: mongoose.Schema.Types.Boolean, required: true })
-  isFinished!: false;
+  isFinished!: boolean;
 
   @Prop({ type: mongoose.Schema.Types.Number, required: true })
   orderNr!: number;

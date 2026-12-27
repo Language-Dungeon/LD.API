@@ -25,6 +25,8 @@ import { JwtAuthGuard } from "@common";
 import { BullModule } from "@nestjs/bullmq";
 import { EventEmitterModule } from "@nestjs/event-emitter";
 import { LessonsModule } from "./modules/lessons/lessons.module";
+import { UnitsService } from './modules/units/units.service';
+import { UnitsModule } from './modules/units/units.module';
 
 const envFileName = process.env.NODE_ENV === "production" ? ".env.production" : ".env";
 
@@ -156,6 +158,7 @@ const envFileName = process.env.NODE_ENV === "production" ? ".env.production" : 
     UsersModule,
     AiModule,
     LessonsModule,
+    UnitsModule,
   ],
   controllers: [AppController],
   providers: [
@@ -172,6 +175,7 @@ const envFileName = process.env.NODE_ENV === "production" ? ".env.production" : 
       provide: APP_GUARD,
       useClass: PermissionsGuard,
     },
+    UnitsService,
   ],
 })
 export class AppModule implements NestModule {

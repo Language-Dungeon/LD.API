@@ -1,16 +1,22 @@
-import { IsString, IsBoolean, IsNumber } from "class-validator";
+import { IsString, IsBoolean, IsNumber, MaxLength, IsNotEmpty } from "class-validator";
 import { ILesson } from "@types";
 
 export class LessonDTO implements ILesson {
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
   title!: string;
 
   @IsBoolean()
-  isFinished!: false;
+  @IsNotEmpty()
+  isFinished!: boolean;
 
   @IsNumber()
-  unitId!: number;
+  @IsNotEmpty()
+  @MaxLength(255)
+  unitId!: string;
 
   @IsNumber()
+  @IsNotEmpty()
   orderNr!: number;
 }
