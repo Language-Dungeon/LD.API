@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, MessageEvent, Param, Patch, Post, Query, Sse } from "@nestjs/common";
 import { Observable, Subject } from "rxjs";
 import { CurrentUser } from "@common";
-import { type JwtPayload } from "@types";
+import { IAuthUser } from "@types";
 import { AI_ROUTES as ROUTES } from "./ai.routes";
 import {
   AiCompleteDTO,
@@ -82,9 +82,9 @@ export class AiController {
 
   @Post(ROUTES.COMPLETE)
   @HttpCode(200)
-  async complete(@CurrentUser() user: JwtPayload, @Body() body: AiCompleteDTO) {
+  async complete(@CurrentUser() user: IAuthUser, @Body() body: AiCompleteDTO) {
     return this.chat.complete({
-      userId: user.sub,
+      userId: user.id,
       threadId: body.threadId,
       question: body.question,
       withEmbeds: body.withEmbeds ?? true,
@@ -93,13 +93,13 @@ export class AiController {
 
   @Post(ROUTES.STREAM)
   @Sse()
-  stream(@CurrentUser() user: JwtPayload, @Body() body: AiStreamDTO): Observable<MessageEvent> {
+  stream(@CurrentUser() user: IAuthUser, @Body() body: AiStreamDTO): Observable<MessageEvent> {
     const subject = new Subject<MessageEvent>();
 
     void (async () => {
       try {
         for await (const event of this.chat.stream({
-          userId: user.sub,
+          userId: user.id,
           threadId: body.threadId,
           question: body.question,
           withEmbeds: body.withEmbeds ?? true,
@@ -131,18 +131,18 @@ export class AiController {
 
   @Get(ROUTES.THREADS)
   @HttpCode(200)
-  async threads(@CurrentUser() user: JwtPayload, @Query("limit") limit?: string) {
-    return this.conversations.list(user.sub, toPositiveInt(limit, 20, 50));
+  async threads(@CurrentUser() user: IAuthUser, @Query("limit") limit?: string) {
+    return this.conversations.list(user.id, toPositiveInt(limit, 20, 50));
   }
 
   @Get(ROUTES.THREAD)
   @HttpCode(200)
-  async thread(@CurrentUser() user: JwtPayload, @Param("threadId") threadId: string) {
-    const thread = await this.conversations.require(user.sub, threadId);
+  async thread(@CurrentUser() user: IAuthUser, @Param("threadId") threadId: string) {
+    const thread = await this.conversations.require(user.id, threadId);
 
     const [messages, embeds] = await Promise.all([
-      this.conversations.messages(user.sub, thread.id),
-      this.embeds.listForThread(user.sub, thread.id),
+      this.conversations.messages(user.id, thread.id),
+      this.embeds.listForThread(user.id, thread.id),
     ]);
 
     return {
@@ -160,12 +160,12 @@ export class AiController {
   @Post(ROUTES.THREAD_MESSAGES)
   @HttpCode(200)
   async appendMessage(
-    @CurrentUser() user: JwtPayload,
+    @CurrentUser() user: IAuthUser,
     @Param("threadId") threadId: string,
     @Body() body: AiCompleteDTO,
   ) {
     return this.chat.complete({
-      userId: user.sub,
+      userId: user.id,
       threadId,
       question: body.question,
       withEmbeds: body.withEmbeds ?? true,
@@ -174,14 +174,14 @@ export class AiController {
 
   @Patch(ROUTES.THREAD_ARCHIVE)
   @HttpCode(200)
-  async archive(@CurrentUser() user: JwtPayload, @Param("threadId") threadId: string) {
-    return { archived: await this.conversations.archive(user.sub, threadId) };
+  async archive(@CurrentUser() user: IAuthUser, @Param("threadId") threadId: string) {
+    return { archived: await this.conversations.archive(user.id, threadId) };
   }
 
   @Get(ROUTES.PROFILE)
   @HttpCode(200)
-  async profile(@CurrentUser() user: JwtPayload) {
-    const context = await this.context.build(user.sub);
+  async profile(@CurrentUser() user: IAuthUser) {
+    const context = await this.context.build(user.id);
 
     return {
       level: context.level,
@@ -195,25 +195,25 @@ export class AiController {
 
   @Patch(ROUTES.PROFILE_LEVEL)
   @HttpCode(200)
-  async setLevel(@CurrentUser() user: JwtPayload, @Body() body: AiSetLevelDTO) {
-    return this.levels.setDeclaredLevel(user.sub, body.level);
+  async setLevel(@CurrentUser() user: IAuthUser, @Body() body: AiSetLevelDTO) {
+    return this.levels.setDeclaredLevel(user.id, body.level);
   }
 
   @Patch(ROUTES.PROFILE_GOALS)
   @HttpCode(200)
-  async setGoals(@CurrentUser() user: JwtPayload, @Body() body: AiSetGoalsDTO) {
-    return this.levels.setGoals(user.sub, body.goals);
+  async setGoals(@CurrentUser() user: IAuthUser, @Body() body: AiSetGoalsDTO) {
+    return this.levels.setGoals(user.id, body.goals);
   }
 
   @Get(ROUTES.EMBEDS)
   @HttpCode(200)
-  async embedsForThread(@CurrentUser() user: JwtPayload, @Query("threadId") threadId: string) {
-    return this.embeds.listForThread(user.sub, threadId);
+  async embedsForThread(@CurrentUser() user: IAuthUser, @Query("threadId") threadId: string) {
+    return this.embeds.listForThread(user.id, threadId);
   }
 
   @Post(ROUTES.EMBEDS)
   @HttpCode(201)
-  async createEmbed(@CurrentUser() user: JwtPayload, @Body() body: AiCreateEmbedDTO) {
+  async createEmbed(@CurrentUser() user: IAuthUser, @Body() body: AiCreateEmbedDTO) {
     const normalized = AiEmbedRepository.normalize(body);
     if (!normalized) {
       throw new AiException("AI_EMBED_PAYLOAD_INVALID", {
@@ -222,7 +222,7 @@ export class AiController {
     }
 
     return this.embeds.create({
-      userId: user.sub,
+      userId: user.id,
       threadId: body.threadId,
       messageId: body.messageId,
       kind: normalized.kind,
@@ -233,14 +233,14 @@ export class AiController {
 
   @Get(ROUTES.EMBED_DETAIL)
   @HttpCode(200)
-  async embedById(@CurrentUser() user: JwtPayload, @Param("embedId") embedId: string) {
-    return this.embeds.require(user.sub, embedId);
+  async embedById(@CurrentUser() user: IAuthUser, @Param("embedId") embedId: string) {
+    return this.embeds.require(user.id, embedId);
   }
 
   @Post(ROUTES.EMBED_EVENTS)
   @HttpCode(201)
-  async embedEvent(@CurrentUser() user: JwtPayload, @Param("embedId") embedId: string, @Body() body: AiEmbedEventDTO) {
-    return this.embeds.recordEvent(user.sub, embedId, body.type, body.payload ?? {});
+  async embedEvent(@CurrentUser() user: IAuthUser, @Param("embedId") embedId: string, @Body() body: AiEmbedEventDTO) {
+    return this.embeds.recordEvent(user.id, embedId, body.type, body.payload ?? {});
   }
 
   private toStreamError(error: unknown): Record<string, unknown> {
