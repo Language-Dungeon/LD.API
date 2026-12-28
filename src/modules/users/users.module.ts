@@ -1,4 +1,4 @@
-import { UserSchema, AuthType, AuthTypeSchema, User } from "@schemas";
+import { UserSchema, AuthType, AuthTypeSchema, User, UserLessonProgress, UserLessonProgressSchema } from "@schemas";
 import { UsersEmailProcessor } from "./producers/users.email.producer";
 import { UsersListener } from "./listeners/users.listeners";
 import { UsersController } from "./users.controller";
@@ -20,6 +20,7 @@ import { CryptoModule } from "@modules/crypto";
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: AuthType.name, schema: AuthTypeSchema },
+      { name: UserLessonProgress.name, schema: UserLessonProgressSchema },
     ]),
   ],
   controllers: [UsersController],

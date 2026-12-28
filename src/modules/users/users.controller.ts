@@ -1,9 +1,11 @@
-import { Controller } from "@nestjs/common";
+import { Body, Controller } from "@nestjs/common";
 import { UsersService } from "./users.service";
+import { CurrentUser } from "@common/decorators";
+import { IAuthUser } from "@types";
 
 @Controller("users")
 export class UsersController {
-  constructor(private readonly _usersService: UsersService) {}
+  constructor(private readonly users: UsersService) {}
 
   // @Post()
   // create(@Body() createUserDto: CreateUserDto) {
@@ -29,4 +31,9 @@ export class UsersController {
   // remove(@Param("id") id: string) {
   //   return this.usersService.remove(id);
   // }
+
+  async changeProgress(@CurrentUser() user: IAuthUser, @Body() body: object) {
+    //TODO: dto
+    return await this.users.changeProgress(user.id, body);
+  }
 }

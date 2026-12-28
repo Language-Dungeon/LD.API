@@ -41,5 +41,26 @@ export class User implements IUserAttributes {
   onboarding!: OnBoarding[];
 }
 
+@Schema({ timestamps: true })
+export class UserLessonProgress {
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: "User", required: true })
+  userId!: mongoose.Types.ObjectId;
+
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: "Unit", required: true })
+  unitId!: mongoose.Types.ObjectId;
+
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: "Lesson", required: true })
+  lessonId!: mongoose.Types.ObjectId;
+
+  @Prop({ type: mongoose.Schema.Types.Boolean, required: true, default: false })
+  isFinished!: boolean;
+
+  @Prop({ type: mongoose.Schema.Types.Date, default: null })
+  finishedAt!: Date | null;
+}
+
 export type UserDocument = HydratedDocument<User>;
 export const UserSchema = SchemaFactory.createForClass(User);
+
+export type UserLessonProgressDocument = HydratedDocument<UserLessonProgress>;
+export const UserLessonProgressSchema = SchemaFactory.createForClass(UserLessonProgress);

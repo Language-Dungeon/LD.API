@@ -3,17 +3,17 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import { AuthType, User, UserDocument } from "@schemas";
+import { AuthType, User, UserDocument, UserLessonProgress } from "@schemas";
 import { SendOTPEmailEvent } from "./events";
-import { UpdateUserDto } from "./dto";
+import { UpdateUserDto, ChangeProgressDTO } from "./dto";
 import { EXPIRES_IN_10MINS, USER_KEY, UserLean } from "@types";
 import { Cache } from "@nestjs/cache-manager";
-
 @Injectable()
 export class UsersService {
   constructor(
     @InjectModel(User.name) private readonly user: Model<User>,
     @InjectModel(AuthType.name) private readonly authType: Model<AuthType>,
+    @InjectModel(UserLessonProgress.name) private readonly lessonProgress: Model<UserLessonProgress>,
     private readonly crypto: CryptoService,
     private readonly cache: Cache,
     private readonly emiiter: EventEmitter2,
@@ -73,6 +73,10 @@ export class UsersService {
   async update(id: string, body: UpdateUserDto): Promise<UserLean | null> {
     await this.cache.del(`${USER_KEY}:${id}`);
     return await this.user.findByIdAndUpdate(id, body).lean();
+  }
+
+  async changeProgress(id: string, body: ChangeProgressDTO) {
+    return await this.lessonProgress.updateOne({ userId: id }, body, { upsert: true });
   }
 
   async remove(id: string): Promise<UserLean | null> {
